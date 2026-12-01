@@ -255,7 +255,9 @@ def card(c, i):
 {desc}
 {''.join(chips)}
 """
-    return svg(W, H, body, f'{c["slug"]} — {c["desc"]}', extra)
+    # Transparent gutter so side-by-side and stacked cards get equal gaps.
+    P = 8
+    return svg(W + 2 * P, H + 2 * P, f'<g transform="translate({P} {P})">{body}</g>', f'{c["slug"]} — {c["desc"]}', extra)
 
 
 # ---------------------------------------------------------------- stack
@@ -271,24 +273,24 @@ STACK = [
 
 def stack():
     W = 1200
-    top, rowh = 74, 44
-    H = top + rowh * len(STACK) + 30
+    top, rowh = 84, 52
+    H = top + rowh * len(STACK) + 28
     rows = []
     for r, (lab, col, items) in enumerate(STACK):
         y = top + r * rowh
         rows.append(
-            f'<circle cx="52" cy="{y+12}" r="3.5" fill="{col}" class="pulse" style="animation-delay:{r*0.4}s"/>'
-            f'<text x="66" y="{y+16}" class="mono" font-size="12" font-weight="500" letter-spacing="2.5" fill="{col}">{lab}</text>'
-            f'<line x1="200" y1="{y+12}" x2="224" y2="{y+12}" stroke="{col}" stroke-opacity=".5"/>'
+            f'<circle cx="54" cy="{y+15}" r="4" fill="{col}" class="pulse" style="animation-delay:{r*0.4}s"/>'
+            f'<text x="70" y="{y+20}" class="mono" font-size="14" font-weight="500" letter-spacing="2.5" fill="{col}">{lab}</text>'
+            f'<line x1="218" y1="{y+15}" x2="242" y2="{y+15}" stroke="{col}" stroke-opacity=".5"/>'
         )
-        x = 236
+        x = 254
         for it in items:
-            w = len(it) * 12 * CH + len(it) * 1.2 + 24
+            w = len(it) * 14 * CH + len(it) * 1.2 + 26
             rows.append(
-                f'<rect x="{x}" y="{y}" width="{w:.1f}" height="25" rx="3" fill="{col}" fill-opacity=".07" stroke="{col}" stroke-opacity=".45"/>'
-                f'<text x="{x+12}" y="{y+17}" class="mono" font-size="12" letter-spacing="1.2" fill="{INK}">{escape(it)}</text>'
+                f'<rect x="{x}" y="{y}" width="{w:.1f}" height="30" rx="3" fill="{col}" fill-opacity=".07" stroke="{col}" stroke-opacity=".45"/>'
+                f'<text x="{x+13}" y="{y+20}" class="mono" font-size="14" letter-spacing="1.2" fill="{INK}">{escape(it)}</text>'
             )
-            x += w + 10
+            x += w + 12
         assert x < W - 30, (lab, x)
     extra = """
 @keyframes vs{from{transform:translateX(0)}to{transform:translateX(1100px)}}
@@ -306,11 +308,76 @@ def stack():
 </g>
 <rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="16" fill="none" stroke="{GOLD}" stroke-opacity=".28"/>
 {brackets(16, 16, W-32, H-32, 14)}
-<text x="44" y="48" class="mono" font-size="12" letter-spacing="3" fill="{MUTE}">// STACK MATRIX</text>
-<text x="{W-44}" y="48" text-anchor="end" class="mono" font-size="12" letter-spacing="3" fill="{MUTE}">{sum(len(s[2]) for s in STACK)} MODULES LOADED</text>
+<text x="44" y="52" class="mono" font-size="12" letter-spacing="3" fill="{MUTE}">// STACK MATRIX</text>
+<text x="{W-44}" y="52" text-anchor="end" class="mono" font-size="12" letter-spacing="3" fill="{MUTE}">{sum(len(s[2]) for s in STACK)} MODULES LOADED</text>
 {''.join(rows)}
 """
     return svg(W, H, body, "Stack: " + "; ".join(f"{l.title()}: {', '.join(i)}" for l, _, i in STACK), extra)
+
+
+# ---------------------------------------------------------------- certification
+CREDLY = "https://www.credly.com/badges/03fca3a7-94cb-4b16-ac57-0ecb6baa90e4"
+
+
+def cert():
+    W, H = 1200, 220
+    cx, cy = 122, 110
+    import math
+    hexagon = " ".join(
+        f"{cx + 58*math.cos(math.radians(a)):.1f},{cy + 58*math.sin(math.radians(a)):.1f}" for a in range(-90, 270, 60)
+    )
+    ticks = "".join(
+        f'<line x1="{cx}" y1="{cy-44}" x2="{cx}" y2="{cy-39}" stroke="{JADE}" stroke-opacity=".7" transform="rotate({a} {cx} {cy})"/>'
+        for a in range(0, 360, 20)
+    )
+    extra = """
+@keyframes draw{0%{stroke-dashoffset:64}22%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes holo{from{transform:translateX(-500px) skewX(-25deg)}to{transform:translateX(1500px) skewX(-25deg)}}
+@keyframes ring{0%,100%{stroke-opacity:.35}50%{stroke-opacity:1}}
+.check{stroke-dasharray:64;animation:draw 6s ease-out infinite}
+.holo{animation:holo 7s ease-in-out infinite}
+.ring{animation:ring 2.6s ease-in-out infinite}
+"""
+    body = f"""<defs>
+{grid("g", W, H, 28, .05)}
+<radialGradient id="gl" cx="10%" cy="50%" r="45%"><stop offset="0" stop-color="{JADE}" stop-opacity=".22"/><stop offset="1" stop-color="{JADE}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gr" cx="90%" cy="50%" r="30%"><stop offset="0" stop-color="{GOLD}" stop-opacity=".12"/><stop offset="1" stop-color="{GOLD}" stop-opacity="0"/></radialGradient>
+<linearGradient id="holo" x1="0" x2="1"><stop offset="0" stop-color="{GOLD}" stop-opacity="0"/><stop offset=".35" stop-color="{GOLD}" stop-opacity=".10"/><stop offset=".55" stop-color="{PLASMA}" stop-opacity=".10"/><stop offset=".75" stop-color="{JADE}" stop-opacity=".10"/><stop offset="1" stop-color="{JADE}" stop-opacity="0"/></linearGradient>
+<linearGradient id="title" x1="0" x2="1"><stop offset="0" stop-color="{INK}"/><stop offset=".5" stop-color="#f1d98a"/><stop offset="1" stop-color="{GOLD}"/></linearGradient>
+<clipPath id="c"><rect width="{W}" height="{H}" rx="18"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+<rect width="{W}" height="{H}" fill="{VOID}"/>
+<rect width="{W}" height="{H}" fill="url(#g)"/>
+<rect width="{W}" height="{H}" fill="url(#gl)"/>
+<rect width="{W}" height="{H}" fill="url(#gr)"/>
+<rect class="holo" x="0" y="0" width="420" height="{H}" fill="url(#holo)"/>
+</g>
+<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="18" fill="none" stroke="{JADE}" stroke-opacity=".55" stroke-width="2"/>
+{brackets(18, 18, W-36, H-36, 16, JADE, .9, 2)}
+
+<!-- seal -->
+<g><circle cx="{cx}" cy="{cy}" r="80" fill="none" stroke="{GOLD}" stroke-opacity=".55" stroke-dasharray="3 7"/>
+<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="24s" repeatCount="indefinite"/></g>
+<polygon points="{hexagon}" fill="{GOLD}" fill-opacity=".07" stroke="{GOLD}" stroke-width="2"/>
+<g>{ticks}<animateTransform attributeName="transform" type="rotate" from="360 {cx} {cy}" to="0 {cx} {cy}" dur="16s" repeatCount="indefinite"/></g>
+<circle cx="{cx}" cy="{cy}" r="34" fill="{JADE}" fill-opacity=".12" stroke="{JADE}" stroke-width="1.5" class="ring"/>
+<path class="check" d="M{cx-15} {cy+1}l10 11 21-24" fill="none" stroke="{JADE}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+<!-- credential -->
+<circle cx="248" cy="58" r="4" fill="{JADE}" class="blink"/>
+<text x="262" y="63" class="mono" font-size="13" font-weight="500" letter-spacing="3" fill="{JADE}">CREDENTIAL VERIFIED // ANTHROPIC</text>
+<text x="244" y="110" class="orb" font-size="31" font-weight="900" letter-spacing="2" fill="url(#title)">CLAUDE CERTIFIED DEVELOPER</text>
+<text x="246" y="142" class="mono" font-size="15" font-weight="500" letter-spacing="3" fill="{GOLD}">FOUNDATIONS <tspan fill="{MUTE}">/</tspan> ISSUED OCT 2026</text>
+<text x="246" y="174" class="mono" font-size="14" fill="{INK}" fill-opacity=".82">Production apps and agents on Claude: API, Claude Code, tools, MCP.</text>
+
+<!-- verify button -->
+<rect x="946" y="74" width="204" height="72" rx="8" fill="{JADE}" fill-opacity=".08" stroke="{JADE}" stroke-width="1.5" class="ring"/>
+<text x="970" y="101" class="mono" font-size="11" letter-spacing="3" fill="{MUTE}">VERIFY ON</text>
+<text x="968" y="131" class="orb" font-size="24" font-weight="700" letter-spacing="2" fill="{JADE}">CREDLY</text>
+<path d="M1114 122l14-14M1117 108h11v11" fill="none" stroke="{JADE}" stroke-width="2.5" stroke-linecap="round"/>
+"""
+    return svg(W, H, body, "Claude Certified Developer — Foundations, issued by Anthropic, October 2026. Verify on Credly.", extra)
 
 
 # ---------------------------------------------------------------- footer
@@ -335,6 +402,7 @@ def footer():
 for i, c in enumerate(CARDS):
     (OUT / f"card-{c['slug']}.svg").write_text(card(c, i))
 (OUT / "stack.svg").write_text(stack())
+(OUT / "cert.svg").write_text(cert())
 (OUT / "footer.svg").write_text(footer())
 for p in sorted(OUT.glob("*.svg")):
     print(p.name, p.stat().st_size)
