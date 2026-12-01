@@ -267,31 +267,43 @@ STACK = [
     ("FRONTEND", PLASMA, ["TYPESCRIPT", "REACT", "NEXT.JS", "TAILWIND CSS"]),
     ("NATIVE", FLARE, ["SWIFT", "SWIFTUI", "APPKIT", "REACT NATIVE"]),
     ("DATA", JADE, ["POSTGRESQL", "MYSQL", "MONGODB", "REDIS"]),
-    ("CLOUD / OPS", GOLD, ["AWS ECS FARGATE", "EC2", "S3", "DOCKER", "NGINX", "GITHUB ACTIONS"]),
+    ("DEVOPS", GOLD, ["AWS", "ECS FARGATE", "EC2", "RDS", "S3", "ELASTICACHE", "LOAD BALANCER",
+                      "CLOUDWATCH", "DOCKER", "NGINX", "GITHUB ACTIONS", "CI/CD WORKFLOWS"]),
 ]
 
 
 def stack():
     W = 1200
-    top, rowh = 84, 52
-    H = top + rowh * len(STACK) + 28
+    top, rowh, lineh, x0 = 84, 52, 42, 254
+
+    def chip_w(it):
+        return len(it) * 14 * CH + len(it) * 1.2 + 26
+
+    # Lay chips out first so long rows wrap onto extra lines.
+    layout, y = [], top
+    for lab, col, items in STACK:
+        x, ly, chips = x0, y, []
+        for it in items:
+            w = chip_w(it)
+            if x + w > W - 44:
+                x, ly = x0, ly + lineh
+            chips.append((x, ly, w, it))
+            x += w + 12
+        layout.append((y, lab, col, chips))
+        y = ly + rowh
+    H = y + 28
     rows = []
-    for r, (lab, col, items) in enumerate(STACK):
-        y = top + r * rowh
+    for r, (y, lab, col, chips) in enumerate(layout):
         rows.append(
             f'<circle cx="54" cy="{y+15}" r="4" fill="{col}" class="pulse" style="animation-delay:{r*0.4}s"/>'
             f'<text x="70" y="{y+20}" class="mono" font-size="14" font-weight="500" letter-spacing="2.5" fill="{col}">{lab}</text>'
             f'<line x1="218" y1="{y+15}" x2="242" y2="{y+15}" stroke="{col}" stroke-opacity=".5"/>'
         )
-        x = 254
-        for it in items:
-            w = len(it) * 14 * CH + len(it) * 1.2 + 26
+        for x, cy, w, it in chips:
             rows.append(
-                f'<rect x="{x}" y="{y}" width="{w:.1f}" height="30" rx="3" fill="{col}" fill-opacity=".07" stroke="{col}" stroke-opacity=".45"/>'
-                f'<text x="{x+13}" y="{y+20}" class="mono" font-size="14" letter-spacing="1.2" fill="{INK}">{escape(it)}</text>'
+                f'<rect x="{x:.1f}" y="{cy}" width="{w:.1f}" height="30" rx="3" fill="{col}" fill-opacity=".07" stroke="{col}" stroke-opacity=".45"/>'
+                f'<text x="{x+13:.1f}" y="{cy+20}" class="mono" font-size="14" letter-spacing="1.2" fill="{INK}">{escape(it)}</text>'
             )
-            x += w + 12
-        assert x < W - 30, (lab, x)
     extra = """
 @keyframes vs{from{transform:translateX(0)}to{transform:translateX(1100px)}}
 .vs{animation:vs 6s linear infinite}

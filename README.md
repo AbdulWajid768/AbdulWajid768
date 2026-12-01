@@ -61,7 +61,7 @@ $ mission --status
 ### ◢ 03 · STACK MATRIX
 
 <p>
-  <img src="assets/stack.svg" width="100%" alt="Stack — AI-first: Claude, Claude Code, MCP, FastMCP, Cursor, agentic workflows. Backend: Python, Django, DRF, Wagtail, Flask, Celery. Frontend: TypeScript, React, Next.js, Tailwind CSS. Native: Swift, SwiftUI, AppKit, React Native. Data: PostgreSQL, MySQL, MongoDB, Redis. Cloud and ops: AWS ECS Fargate, EC2, S3, Docker, Nginx, GitHub Actions.">
+  <img src="assets/stack.svg" width="100%" alt="Stack — AI-first: Claude, Claude Code, MCP, FastMCP, Cursor, agentic workflows. Backend: Python, Django, DRF, Wagtail, Flask, Celery. Frontend: TypeScript, React, Next.js, Tailwind CSS. Native: Swift, SwiftUI, AppKit, React Native. Data: PostgreSQL, MySQL, MongoDB, Redis. DevOps: AWS, ECS Fargate, EC2, RDS, S3, ElastiCache, Load Balancer, CloudWatch, Docker, Nginx, GitHub Actions, CI/CD workflows.">
 </p>
 
 <br>
